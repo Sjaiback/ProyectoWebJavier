@@ -1,0 +1,135 @@
+/* ==========================================================================
+   ESTILOS EXCLUSIVOS: PANTALLA DE CATÁLOGO COMERCIAL
+   ========================================================================== */
+
+:root {
+  --ruso-bg: #0f172a;
+  --ruso-card: #1e293b;
+  --ruso-border: #334155;
+  --ruso-amber: #f59e0b;
+}
+
+body {
+  background-color: var(--ruso-bg);
+  color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+}
+
+header {
+  background-color: var(--ruso-card);
+  border-bottom: 1px solid var(--ruso-border);
+  padding: 1rem 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+main {
+  width: 100%;
+  max-width: 72rem; /* Ancho extendido tipo Grid para mostrar múltiples tarjetas */
+  margin: 0 auto;
+  padding: 1.5rem;
+  flex-grow: 1;
+  box-sizing: border-box;
+}
+
+footer {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.75rem;
+  color: #64748b;
+  border-top: 1px solid #1e293b;
+  background-color: rgba(2, 6, 23, 0.2);
+}
+
+.tarjeta-producto {
+  background-color: var(--ruso-card);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.2s;
+}
+
+.tarjeta-producto:hover {
+  transform: scale(1.01);
+  border-color: #475569;
+}
+
+.contenedor-foto {
+  width: 100%;
+  height: 14rem;
+  background-color: #020617;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+}
+
+.foto-catalogo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.precio-etiqueta {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background-color: rgba(15, 23, 42, 0.9);
+  color: var(--ruso-amber);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.cuerpo-producto {
+  padding: 1.25rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.btn-whatsapp {
+  width: 100%;
+  background-color: #059669; /* Verde esmeralda */
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: none;
+  font-size: 0.875rem;
+  text-align: center;
+  display: block;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: all 0.2s;
+  box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.2);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.btn-whatsapp:hover {
+  background-color: #047857;
+}
+
+.catalogo-vacio {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1rem;
+  background-color: rgba(30, 41, 59, 0.3);
+  border-radius: 1rem;
+  border: 1px dashed #334155;
+}

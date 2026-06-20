@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Gestión - Taller El Ruso</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{% static 'taller/css/panel_gestion.css' %}">
+</head>
+<body>
+
+    <header>
+        <h1 style="font-size: 1.25rem; margin: 0; color: var(--amber);"><i class="fa-solid fa-screwdriver-wrench"></i> CONTROL DE GESTIÓN</h1>
+        <a href="{% url 'logout' %}" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;"><i class="fa-solid fa-right-from-bracket"></i> Salir</a>
+    </header>
+
+    <div class="container">
+        <div>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="msg">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <h2><i class="fa-solid fa-clock"></i> PEDIDOS EN CURSO / TALLER</h2>
+                <div class="grid-pedidos">
+                    {% for ped in pedidos_activos %}
+                        <div class="item-pedido">
+                            <div>
+                                <strong style="color: var(--amber);">{{ ped.codigo_rastreo }}</strong> - {{ ped.cliente.nombre }}<br>
+                                <span style="font-size: 0.85rem; color: #94a3b8;">{{ ped.producto.nombre }} | S/. {{ ped.precio_total }}</span>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <span class="badge {% if ped.estado == 'ESPERA' %}badge-espera{% else %}badge-taller{% endif %}">
+                                    {{ ped.get_estado_display }}
+                                </span>
+                                {% if ped.estado == 'ESPERA' %}
+                                    <a href="{% url 'cambiar_estado_pedido' ped.id %}?estado=TALLER" class="btn-accion">Mandar a Taller</a>
+                                {% elif ped.estado == 'TALLER' %}
+                                    <a href="{% url 'cambiar_estado_pedido' ped.id %}?estado=LISTO" class="btn-accion">Listo para Recojo</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p style="color: #64748b; font-size: 0.9rem;">No hay pedidos en fabricación en este momento.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-circle-check"></i> PEDIDOS TERMINADOS (POR COBRAR / ENTREGAR)</h2>
+                <div class="grid-pedidos">
+                    {% for ped in pedidos_listos %}
+                        <div class="item-pedido">
+                            <div>
+                                <strong style="color: #10b981;">{{ ped.codigo_rastreo }}</strong> - {{ ped.cliente.nombre }}<br>
+                                <span style="font-size: 0.85rem; color: #94a3b8;">Saldo Pendiente: <strong>S/. {{ ped.saldo_pendiente }}</strong></span>
+                            </div>
+                            <div>
+                                {% if ped.alerta_cobro %}
+                                    <span class="badge badge-por-cobrar">⚠️ Falta Pagar</span>
+                                {% else %}
+                                    <span class="badge" style="background-color: #10b981; color: white;">Cancelado</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p style="color: #64748b; font-size: 0.9rem;">No hay pedidos listos pendientes en almacén.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h2><i class="fa-solid fa-plus"></i> SUBIR AL CATÁLOGO WEB</h2>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="crear_producto" value="1">
+                    
+                    <div class="form-group">
+                        <label>Nombre del Producto</label>
+                        <input type="text" name="nombre" placeholder="Ej: Toldera Comercial 3x3" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Material</label>
+                        <select name="material">
+                            <option value="">--- Seleccione Material ---</option>
+                            {% for mat in materiales %}
+                                <option value="{{ mat.id }}">{{ mat.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Color / Combinación</label>
+                        <input type="text" name="color" placeholder="Ej: Azul con Blanco" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Precio Base Interno (S/.)</label>
+                        <input type="number" step="0.01" name="precio_base" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descripción Comercial para la Web</label>
+                        <textarea name="descripcion_comercial" rows="3" placeholder="Contenido que verá el cliente público..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin: 1.5rem 0;">
+                        <input type="checkbox" name="mostrar_en_web" id="m_web" style="width: auto;" checked>
+                        <label for="m_web" style="margin: 0; cursor: pointer; font-weight: bold; color: var(--amber);">¿Publicar directo en Catálogo Web?</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Foto del Producto</label>
+                        <input type="file" name="imagen" accept="image/*">
+                    </div>
+
+                    <button type="submit" class="btn-guardar"><i class="fa-solid fa-cloud-arrow-up"></i> Guardar y Publicar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

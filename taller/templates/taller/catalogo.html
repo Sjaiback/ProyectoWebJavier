@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Productos - Taller El Ruso</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{% static 'taller/css/catalogo.css' %}">
+</head>
+<body>
+
+    <header>
+        <div style="max-w-6xl; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="font-size: 1.25rem; font-weight: 800; tracking-spacing: 0.05em; color: #f59e0b; margin: 0;">
+                <i class="fa-solid fa-screwdriver-wrench" style="margin-right: 0.5rem;"></i>TALLER EL RUSO
+            </h1>
+            <a href="{% url 'rastreo_pedido' %}" style="font-size: 0.75rem; background-color: #334155; color: #f59e0b; padding: 0.4rem 0.75rem; border-radius: 0.5rem; font-weight: bold; text-decoration: none;">
+                <i class="fa-solid fa-magnifying-glass" style="margin-right: 0.25rem;"></i> Rastrear Pedido
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div style="text-align: center; margin: 1.5rem 0;">
+            <h2 style="font-size: 1.75rem; font-weight: 900; color: #ffffff; margin: 0; letter-spacing: -0.025em;">NUESTRO CATÁLOGO</h2>
+            <p style="font-size: 0.875rem; color: #94a3b8; margin-top: 0.25rem;">Estructuras, lonas y tolderas de alta calidad y resistencia.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+            {% for prod in productos %}
+            <div class="tarjeta-producto">
+                
+                <div class="contenedor-foto">
+                    {% if prod.imagen %}
+                        <img src="{{ prod.imagen.url }}" alt="{{ prod.titulo }}" class="foto-catalogo">
+                    {% else %}
+                        <div style="text-align: center; color: #475569;">
+                            <i class="fa-regular fa-image" style="font-size: 3rem; display: block; margin-bottom: 0.5rem;"></i>
+                            <span style="font-size: 0.75rem;">Sin foto en exhibición</span>
+                        </div>
+                    {% endif %}
+                    <span class="precio-etiqueta">
+                        S/. {{ prod.precio_base }}
+                    </span>
+                </div>
+
+                <div class="cuerpo-producto">
+                    <div>
+                        <h3 style="font-size: 1.125rem; font-weight: 700; color: #ffffff; margin: 0; text-transform: uppercase;">{{ prod.titulo }}</h3>
+                        <p style="font-size: 0.875rem; color: #94a3b8; margin-top: 0.5rem; line-height: 1.5; white-space: pre-line;">{{ prod.descripcion }}</p>
+                    </div>
+
+                    <a href="https://wa.me/51960163257?text=Hola%20Taller%20El%20Ruso,%20deseo%20consultar%20por%20el%20producto:%20*{{ prod.nombre|urlencode }}*%20en%20color%20*{{ prod.color|urlencode }}*{% if prod.material %}%20de%20material%20*{{ prod.material.nombre|urlencode }}*{% endif %}%20con%20precio%20de%20*S/.%20{{ prod.precio_base|urlencode }}*" 
+                        target="_blank" 
+                         class="btn-whatsapp">
+                        <i class="fa-brands fa-whatsapp"></i> Consultar por WhatsApp
+                    </a>
+                </div>
+
+            </div>
+            {% empty %}
+            <div class="catalogo-vacio">
+                <i class="fa-solid fa-boxes-open" style="font-size: 2.5rem; color: #475569; display: block; margin-bottom: 0.75rem;"></i>
+                <p style="color: #94a3b8; font-size: 0.875rem; margin: 0;">Por el momento no hay productos en exhibición.</p>
+                <p style="color: #64748b; font-size: 0.75rem; margin-top: 0.25rem;">Sube productos desde el panel de administración para verlos aquí.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Taller El Ruso - Con tecnología PostgreSQL & Django.
+    </footer>
+
+</body>
+</html>

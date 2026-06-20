@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento de Pedidos - Taller El Ruso</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{% static 'taller/css/rastreo.css' %}">
+</head>
+<body>
+
+    <header>
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-extrabold tracking-wider text-amber-400">
+                <i class="fa-solid fa-screwdriver-wrench mr-2"></i>TALLER EL RUSO
+            </h1>
+            <span class="text-xs bg-slate-700 px-2 py-1 rounded-md text-slate-300 font-mono">v2.0</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="tarjeta-ruso mb-6">
+            <h2 class="text-center text-lg font-bold text-white mb-2">Consulta tu Pedido</h2>
+            <p class="text-center text-sm text-slate-400 mb-6">Introduce los 4 dígitos de tu código de rastreo.</p>
+            
+            <form method="GET" action="">
+                <div class="relative mb-4">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-amber-500 font-bold font-mono text-lg">T-</span>
+                    <input type="text" name="codigo" value="{{ codigo }}" placeholder="X8F2" maxlength="6" required autocomplete="off" class="input-rastreo">
+                </div>
+                <button type="submit" class="btn-ruso">
+                    <i class="fa-solid fa-magnifying-glass mr-2"></i>Buscar Orden
+                </button>
+            </form>
+        </div>
+
+        {% if error_mensaje %}
+        <div class="alerta-error">
+            <i class="fa-solid fa-circle-exclamation mt-0.5 text-base"></i>
+            <span>{{ error_mensaje }}</span>
+        </div>
+        {% endif %}
+
+        {% if pedido %}
+        <div class="tarjeta-ruso space-y-6">
+            
+            <div class="flex justify-between items-start border-b border-slate-700/60 pb-4">
+                <div>
+                    <span class="text-xs font-bold font-mono text-slate-400">CÓDIGO DE ORDEN</span>
+                    <h3 class="text-xl font-mono font-bold text-amber-400 uppercase">{{ pedido.codigo_rastreo }}</h3>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs font-bold text-slate-400">CLIENTE</span>
+                    <p class="text-base font-semibold text-white">{{ pedido.cliente.nombre }}</p>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-slate-400 block">PRODUCTO / SERVICIO</span>
+                <p class="text-lg font-bold text-white">{{ pedido.producto.nombre }}</p>
+                {% if pedido.descripcion_detallada %}
+                    <p class="text-sm text-slate-300 bg-slate-950/40 p-3 rounded-lg border border-slate-700/30 mt-2 italic">
+                        "{{ pedido.descripcion_detallada }}"
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="pt-2">
+                <span class="text-xs font-bold text-slate-400 block mb-4">ESTADO DEL TRABAJO</span>
+                <div class="relative flex justify-between items-center w-full px-4">
+                    <div class="absolute inset-x-0 h-1 bg-slate-700 top-1/2 -translate-y-1/2 z-0"></div>
+                    <div class="absolute left-0 h-1 bg-emerald-500 top-1/2 -translate-y-1/2 z-0 transition-all duration-500"
+                         style="width: {% if pedido.estado == 'ESPERA' %}15%{% elif pedido.estado == 'TALLER' %}50%{% else %}100%{% endif %};"></div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="nodo-icono {% if pedido.estado == 'ESPERA' %}nodo-activo{% else %}nodo-completado{% endif %}">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <span class="text-[10px] mt-1 font-bold text-slate-400">En espera</span>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="nodo-icono {% if pedido.estado == 'ESPERA' %}nodo-bloqueado{% elif pedido.estado == 'TALLER' %}nodo-activo{% else %}nodo-completado{% endif %}">
+                            <i class="fa-solid fa-gears"></i>
+                        </div>
+                        <span class="text-[10px] mt-1 font-bold text-slate-400">En Taller</span>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="nodo-icono {% if pedido.estado == 'LISTO' %}nodo-completado ring-4 ring-emerald-500/30{% else %}nodo-bloqueado{% endif %}">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                        <span class="text-[10px] mt-1 font-bold text-emerald-400">¡Listo!</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="caja-dinero">
+                <div>
+                    <span class="text-xs text-slate-400 block uppercase">Precio Total</span>
+                    <span class="text-lg font-bold text-slate-300">S/. {{ pedido.precio_total }}</span>
+                </div>
+                <div class="text-right">
+                    {% if pedido.saldo_pendiente > 0 %}
+                        <span class="text-xs text-rose-400 block font-bold uppercase"><i class="fa-solid fa-circle-exclamation mr-1"></i>Saldo por Pagar</span>
+                        <span class="text-xl font-black text-rose-500 font-mono">S/. {{ pedido.saldo_pendiente }}</span>
+                    {% else %}
+                        <span class="text-xs text-emerald-400 block font-bold uppercase"><i class="fa-solid fa-circle-check mr-1"></i>Estado</span>
+                        <span class="text-sm font-bold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-md inline-block mt-1">100% Pagado</span>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        &copy; 2026 Taller El Ruso - Con tecnología PostgreSQL & Django.
+    </footer>
+
+</body>
+</html>
